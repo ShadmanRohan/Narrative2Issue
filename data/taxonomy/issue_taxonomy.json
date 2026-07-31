@@ -1,0 +1,80 @@
+{
+  "version": "1.0.0",
+  "num_classes": 11,
+  "description": "Source-grounded 11-class issue taxonomy for Bangladesh labour law (Section III-A)",
+  "classes": [
+    {
+      "id": "service_records",
+      "label": "Service records",
+      "description": "Employment records, appointment letters, service books, and related documentation",
+      "neighbours": ["wages_deductions", "termination"]
+    },
+    {
+      "id": "wages_deductions",
+      "label": "Wages/deductions",
+      "description": "Unpaid wages, illegal deductions, payment delays, and wage-related disputes",
+      "neighbours": ["hours_overtime", "termination"]
+    },
+    {
+      "id": "hours_overtime",
+      "label": "Hours/overtime",
+      "description": "Working hours, overtime pay, rest intervals, and shift-related violations",
+      "neighbours": ["wages_deductions", "leave_holidays"]
+    },
+    {
+      "id": "leave_holidays",
+      "label": "Leave/holidays",
+      "description": "Annual leave, festival holidays, casual leave, and leave encashment",
+      "neighbours": ["maternity", "hours_overtime"]
+    },
+    {
+      "id": "termination",
+      "label": "Termination",
+      "description": "Dismissal, discharge, notice periods, and termination without proper cause",
+      "neighbours": ["retrenchment", "wages_deductions"]
+    },
+    {
+      "id": "retrenchment",
+      "label": "Retrenchment",
+      "description": "Layoffs, redundancy, factory closure compensation, and retrenchment benefits",
+      "neighbours": ["termination", "accident_compensation"]
+    },
+    {
+      "id": "maternity",
+      "label": "Maternity",
+      "description": "Maternity leave, benefits, and protection from dismissal during pregnancy",
+      "neighbours": ["leave_holidays", "termination"]
+    },
+    {
+      "id": "accident_compensation",
+      "label": "Accident compensation",
+      "description": "Workplace injury compensation, death benefits, and post-accident remedies",
+      "neighbours": ["safety_health", "retrenchment"]
+    },
+    {
+      "id": "safety_health",
+      "label": "Safety/health",
+      "description": "Workplace safety standards, health hazards, and preventive measures",
+      "neighbours": ["accident_compensation", "child_employment"]
+    },
+    {
+      "id": "child_employment",
+      "label": "Child employment",
+      "description": "Underage workers, prohibited occupations, and child labour violations",
+      "neighbours": ["safety_health", "hours_overtime"]
+    },
+    {
+      "id": "union_disputes",
+      "label": "Union/disputes",
+      "description": "Trade union rights, collective bargaining, and industrial disputes",
+      "neighbours": ["termination", "retrenchment"]
+    }
+  ],
+  "oos_categories": [
+    "excluded_employment_matters",
+    "other_legal_domains",
+    "insufficient_information",
+    "adversarial_keyword_overlap",
+    "malformed_input"
+  ]
+}

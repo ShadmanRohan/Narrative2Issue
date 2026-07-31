@@ -1,0 +1,7 @@
+# Per-config ablation corpora (Table VI)
+# Build with scripts/generate_narratives.py using --ablation-config flag
+#
+# seeds_only/
+# plus_register_variants/
+# plus_hard_negatives/
+# full_pipeline/

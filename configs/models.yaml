@@ -1,0 +1,82 @@
+# Model configurations for retrieval baselines (Section III-C, Table III)
+
+sparse:
+  bm25:
+    name: BM25
+    type: sparse
+    backend: rank_bm25
+    tokenization: whitespace
+
+  tfidf_svm:
+    name: "TF-IDF + SVM"
+    type: sparse
+    backend: sklearn
+    vectorizer: TfidfVectorizer
+    classifier: LinearSVC
+    max_features: 50000
+
+dense_local:
+  # sentence-transformers; embeddings are L2-normalized before kNN voting
+  labse:
+    name: LaBSE
+    type: dense
+    backend: sentence_transformers
+    model_id: sentence-transformers/LaBSE
+    device: cpu
+    batch_size: 32
+
+  me5_large_instruct:
+    name: multilingual-E5-large-instruct
+    type: dense
+    backend: sentence_transformers
+    model_id: intfloat/multilingual-e5-large-instruct
+    query_prefix: "query: "
+    passage_prefix: "passage: "
+    device: cpu
+    batch_size: 32
+
+  bge_m3:
+    name: BGE-M3
+    type: dense
+    backend: sentence_transformers
+    model_id: BAAI/bge-m3
+    device: cuda  # paper: one RTX 3090 GPU
+    batch_size: 16
+
+dense_api:
+  text_embedding_3_large:
+    name: text-embedding-3-large
+    type: dense
+    backend: openai
+    model_id: text-embedding-3-large
+    dimensions: 3072
+    batch_size: 100
+    cache_dir: data/cache/openai_embeddings
+
+generation_api:
+  taxonomy:
+    model: gpt-4.1-mini-2025-04-14
+    temperature: 0.2
+    num_runs: 3
+
+  narrative_train:
+    model: gpt-4.1-mini-2025-04-14
+    temperature: 0.7
+
+  narrative_test:
+    model: gpt-5-mini-2025-08-07
+    temperature: 0.7
+    # Different prompt schema, persona set, and scenario templates from training
+
+  verification:
+    model: gpt-4.1-mini-2025-04-14
+    temperature: 0.0
+
+# Paper-reported test results (scenario-disjoint split) for reference
+reported_results:
+  bm25:              { top1: 68.2, hit3: 84.5, macro_f1: 65.9, oos_auc: 70.4 }
+  tfidf_svm:         { top1: 73.6, hit3: 88.7, macro_f1: 71.9, oos_auc: 75.1 }
+  labse:             { top1: 82.1, hit3: 94.0, macro_f1: 80.8, oos_auc: 86.0 }
+  me5_large_instruct:{ top1: 87.4, hit3: 96.3, macro_f1: 86.4, oos_auc: 90.2 }
+  bge_m3:            { top1: 88.6, hit3: 96.9, macro_f1: 87.6, oos_auc: 91.5 }
+  text_embedding_3_large: { top1: 91.3, hit3: 97.8, macro_f1: 90.3, oos_auc: 92.8 }

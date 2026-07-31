@@ -1,0 +1,251 @@
+# Experiment registry matching paper Sections III–IV and Tables III–IX
+# All retrieval experiments use five fixed sampling seeds unless noted.
+
+seeds:
+  generation_and_sampling: [42, 123, 456, 789, 1011]
+
+multiturn:
+  taxonomy:
+    description: "Three independent proposal runs → critique → grounded merge (Section III-A)"
+    turns:
+      - id: propose_run_1
+        model: gpt-4.1-mini-2025-04-14
+        temperature: 0.2
+      - id: propose_run_2
+        model: gpt-4.1-mini-2025-04-14
+        temperature: 0.2
+      - id: propose_run_3
+        model: gpt-4.1-mini-2025-04-14
+        temperature: 0.2
+      - id: critique
+        model: gpt-4.1-mini-2025-04-14
+        temperature: 0.2
+      - id: merge
+        action: source_grounded_merge
+        reject_unanchored: true
+  narrative:
+    description: "Generate → verify (Section III-B)"
+    turns:
+      - id: generate
+        model_train: gpt-4.1-mini-2025-04-14
+        model_test: gpt-5-mini-2025-08-07
+        temperature: 0.7
+      - id: verify
+        model: gpt-4.1-mini-2025-04-14
+        temperature: 0.0
+
+experiments:
+  overall_retrieval:
+    paper_ref: "Table III"
+    section: "IV-A"
+    description: "Scenario-disjoint test results for six baselines"
+    multiseed: true
+    models:
+      - bm25
+      - tfidf_svm
+      - labse
+      - me5_large_instruct
+      - bge_m3
+      - text_embedding_3_large
+    metrics: [top1_accuracy, hit_at_3, macro_f1, oos_auroc]
+    bootstrap_samples: 10000
+
+  selective_prediction:
+    paper_ref: "Table IV"
+    section: "IV-A"
+    description: "Forced routing vs development-selected operating point"
+    multiseed: false
+    model: text_embedding_3_large
+    settings:
+      - name: forced_routing
+        coverage: 1.0
+      - name: selected_threshold
+        coverage_target: 0.90
+    metrics: [coverage, answered_top1, oos_rejection_rate]
+
+  class_level:
+    paper_ref: "Table V"
+    section: "IV-A"
+    description: "Per-class top-1 and Hit@3 for best model"
+    multiseed: false
+    model: text_embedding_3_large
+    metrics: [top1, hit_at_3]
+
+  construction_ablation:
+    paper_ref: "Table VI"
+    section: "IV-B"
+    description: "Synthetic data construction controls"
+    multiseed: true
+    model: text_embedding_3_large
+    configs:
+      - name: seeds_only
+        seeds_per_class: 30
+        register_variants: false
+        hard_negatives: false
+        taxonomy_critique: false
+      - name: plus_register_variants
+        register_variants: true
+        hard_negatives: false
+        taxonomy_critique: false
+      - name: plus_hard_negatives
+        register_variants: true
+        hard_negatives: true
+        taxonomy_critique: false
+      - name: full_pipeline
+        register_variants: true
+        hard_negatives: true
+        taxonomy_critique: true
+    metrics: [top1_accuracy, macro_f1]
+
+  split_leakage:
+    paper_ref: "Section IV-B"
+    section: "IV-B"
+    description: "Random split vs scenario-disjoint evaluation"
+    multiseed: true
+    model: text_embedding_3_large
+    splits:
+      - scenario_disjoint
+      - random
+    metrics: [macro_f1]
+
+  register_robustness:
+    paper_ref: "Table VII (registers)"
+    section: "IV-C"
+    description: "Macro-F1 by language register"
+    multiseed: true
+    model: text_embedding_3_large
+    registers:
+      - standard_bangla
+      - english
+      - romanized_bangla
+      - code_mixed
+      - noisy_bangla
+    metrics: [macro_f1]
+
+  code_mixed_ablation:
+    paper_ref: "Section IV-C"
+    section: "IV-C"
+    description: "Effect of removing code-mixed training examples"
+    multiseed: true
+    model: text_embedding_3_large
+    configs:
+      - name: with_code_mixed
+        exclude_registers: []
+      - name: without_code_mixed
+        exclude_registers: [code_mixed]
+    register_eval: code_mixed
+    metrics: [macro_f1]
+
+  human_evaluation:
+    paper_ref: "Table VII (human)"
+    section: "IV-C"
+    description: "Blinded practitioner and lay-user review"
+    multiseed: false
+    practitioner:
+      num_reviewed: 220
+      in_scope: 176
+      oos: 44
+    lay_users:
+      num_participants: 24
+      num_interactions: 240
+    metrics:
+      - top1_accepted
+      - hit3_accepted
+      - potentially_misleading
+      - krippendorff_alpha
+      - clarity
+      - usefulness
+
+  error_composition:
+    paper_ref: "Table VIII"
+    section: "IV-C"
+    description: "Top-1 error types on in-scope test set"
+    multiseed: false
+    model: text_embedding_3_large
+    error_types:
+      - adjacent_boundary
+      - missing_decisive_fact
+      - romanization_noise
+      - other_retrieval_error
+
+  multiseed_stability:
+    paper_ref: "Section IV-A"
+    section: "IV-A"
+    description: "Model ordering stability across five seeds"
+    multiseed: true
+    models:
+      - bm25
+      - tfidf_svm
+      - labse
+      - me5_large_instruct
+      - bge_m3
+      - text_embedding_3_large
+    metrics: [ranking_stability, top1_mean, top1_std]
+
+# Paper-reported values for --report-only mode
+reported:
+  table_iii:
+    bm25: { top1: 68.2, hit3: 84.5, macro_f1: 65.9, oos_auc: 70.4 }
+    tfidf_svm: { top1: 73.6, hit3: 88.7, macro_f1: 71.9, oos_auc: 75.1 }
+    labse: { top1: 82.1, hit3: 94.0, macro_f1: 80.8, oos_auc: 86.0 }
+    me5_large_instruct: { top1: 87.4, hit3: 96.3, macro_f1: 86.4, oos_auc: 90.2 }
+    bge_m3: { top1: 88.6, hit3: 96.9, macro_f1: 87.6, oos_auc: 91.5 }
+    text_embedding_3_large: { top1: 91.3, hit3: 97.8, macro_f1: 90.3, oos_auc: 92.8, top1_ci: [89.5, 92.9] }
+
+  table_iv:
+    forced_routing: { coverage: 100.0, answered_top1: 91.3, oos_rejection: 0.0 }
+    selected_threshold: { coverage: 90.0, answered_top1: 95.1, oos_rejection: 84.1 }
+
+  table_v:
+    service_records: { top1: 91, hit3: 98 }
+    wages_deductions: { top1: 94, hit3: 99 }
+    hours_overtime: { top1: 92, hit3: 98 }
+    leave_holidays: { top1: 95, hit3: 100 }
+    termination: { top1: 86, hit3: 95 }
+    retrenchment: { top1: 84, hit3: 94 }
+    maternity: { top1: 97, hit3: 100 }
+    accident_compensation: { top1: 91, hit3: 98 }
+    safety_health: { top1: 89, hit3: 97 }
+    child_employment: { top1: 96, hit3: 99 }
+    union_disputes: { top1: 89, hit3: 98 }
+    macro_average: { top1: 91.3, hit3: 97.8 }
+
+  table_vi:
+    seeds_only: { top1: 74.1, macro_f1: 72.4 }
+    plus_register_variants: { top1: 87.9, macro_f1: 86.0 }
+    plus_hard_negatives: { top1: 90.2, macro_f1: 89.1 }
+    full_pipeline: { top1: 91.3, macro_f1: 90.3 }
+
+  split_leakage:
+    random_split: { macro_f1: 96.2 }
+    scenario_disjoint: { macro_f1: 90.3 }
+    gap: 5.9
+
+  table_vii_registers:
+    standard_bangla: { macro_f1: 93.2 }
+    english: { macro_f1: 94.6 }
+    romanized_bangla: { macro_f1: 88.1 }
+    code_mixed: { macro_f1: 87.0 }
+    noisy_bangla: { macro_f1: 82.8 }
+
+  code_mixed_ablation:
+    with_code_mixed: { macro_f1: 87.0 }
+    without_code_mixed: { macro_f1: 70.3 }
+
+  table_vii_human:
+    top1_accepted: 88.6
+    hit3_accepted: 95.9
+    potentially_misleading: 2.7
+    krippendorff_alpha: 0.79
+    clarity: { mean: 4.31, std: 0.63 }
+    usefulness: { mean: 4.08, std: 0.76 }
+
+  table_viii:
+    adjacent_boundary: { count: 41, share: 42.7 }
+    missing_decisive_fact: { count: 22, share: 22.9 }
+    romanization_noise: { count: 18, share: 18.8 }
+    other_retrieval_error: { count: 15, share: 15.6 }
+
+  multiseed_stability:
+    ordering_unchanged: true
+    note: "Model ordering identical across all five seeds"

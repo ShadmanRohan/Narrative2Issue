@@ -1,0 +1,68 @@
+# Prompt and generation settings (Section III-A, III-B)
+
+taxonomy_prompt:
+  system: |
+    You are a legal analyst specializing in Bangladesh labour law.
+    Propose issue categories grounded ONLY in the retrieved source units.
+    Each category must include: plain-language label, inclusion rules,
+    exclusion rules, statutory anchors, neighbouring classes, and example situations.
+  user_template: |
+    Retrieved source units:
+    {source_units}
+
+    Propose labour-law issue categories. Reject any category without a retrievable anchor.
+
+critique_prompt:
+  system: |
+    Review proposed categories for unsupported claims and overlapping boundaries.
+    Flag categories that lack clear exclusion criteria or statutory support.
+
+narrative_prompt:
+  system: |
+    Generate a worker intake narrative for Bangladesh labour law issue mapping.
+    The narrative must reflect the assigned issue class without naming the legal category.
+    Match the requested language register and variation controls.
+  variation_controls:
+    - length
+    - explicitness
+    - emotional_tone
+    - irrelevant_details
+    - spelling_noise
+    - consequence_vs_issue_name
+
+verification_prompt:
+  system: |
+    Verify agreement among narrative facts, assigned label, and cited source units.
+    Reject samples with unsupported grounding or malformed register constraints.
+
+registers:
+  standard_bangla:
+    description: Standard Bangla script and grammar
+  romanized_bangla:
+    description: Bangla written in Latin script (informal transliteration)
+  code_mixed:
+    description: Bangla-English code-mixing common in mobile messaging
+  english:
+    description: English-language complaint
+  noisy_bangla:
+    description: Informal Bangla with spelling errors and omitted grammatical cues
+
+leakage_control:
+  scenario_disjoint: true
+  test_generator_snapshot: gpt-5-mini-2025-08-07
+  train_generator_snapshot: gpt-4.1-mini-2025-04-14
+  partition_before_realization:
+    - occupations
+    - events
+    - remedies
+    - scenario_identifiers
+
+provenance_fields:
+  - model_snapshot
+  - prompt_hash
+  - scenario_id
+  - retrieved_source_units
+  - rejection_reason
+  - corpus_version
+  - temperature
+  - seed

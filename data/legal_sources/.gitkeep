@@ -1,0 +1,9 @@
+# Legal source documents are not redistributed in this repository.
+# Rebuild from official URLs listed in configs/default.yaml:
+#
+# - Bangladesh Labour Act, 2006 (as amended through Ordinance 65/2025)
+# - Bangladesh Labour Rules, 2015 and 2022 amendment
+# - DIFE dated guidance
+#
+# After download, place raw files here and run:
+#   python scripts/build_corpus.py

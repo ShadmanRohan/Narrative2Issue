@@ -1,0 +1,3 @@
+# Human evaluation ratings (Section III-C, Table VII)
+# Will be added with practitioner review data (220 stratified outputs)
+# Expected: human_ratings.jsonl with top1_correct, hit3_acceptable, potentially_misleading

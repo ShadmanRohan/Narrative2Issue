@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# Environment and secrets
+.env
+.env.local
+
+# Data (full corpus not distributed; see data/README.md)
+data/narratives/train.jsonl
+data/narratives/dev.jsonl
+data/narratives/test.jsonl
+data/legal_sources/raw/
+data/indices/
+data/embeddings/
+data/cache/
+
+# Artifacts and logs
+outputs/
+logs/
+*.log
+wandb/
+.mlflow/
+
+# IDE and OS
+.idea/
+.vscode/
+.cursor/
+*.swp
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Model checkpoints (download or train locally)
+checkpoints/
+models/
+
+# Paper PDF (local copy; not part of code release)
+Narrative2Issue.pdf

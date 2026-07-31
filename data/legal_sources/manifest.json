@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "description": "Manifest for rebuilding legal source corpus from official documents",
+  "documents": [
+    {
+      "document_id": "labour_act_2006",
+      "filename": "labour_act_2006.txt",
+      "title": "Bangladesh Labour Act, 2006",
+      "effective_date": "2025-07-01",
+      "url": "https://bdlaws.minlaw.gov.bd/"
+    },
+    {
+      "document_id": "labour_rules_2015",
+      "filename": "labour_rules_2015.txt",
+      "title": "Bangladesh Labour Rules, 2015 (2022 amendment)",
+      "effective_date": "2022-01-01",
+      "url": "https://www.dife.gov.bd/"
+    },
+    {
+      "document_id": "dife_guidance",
+      "filename": "dife_guidance.txt",
+      "title": "DIFE dated guidance",
+      "url": "https://www.dife.gov.bd/"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+# Narrative2Issue default configuration
+# Matches methodology in the paper (Section III)
+
+project:
+  name: Narrative2Issue
+  version: "0.1.0"
+  num_classes: 11
+  random_seeds: [42, 123, 456, 789, 1011]
+
+corpus:
+  # Source documents (rebuild from official URLs; statutory text not redistributed)
+  legal_sources:
+    - id: labour_act_2006
+      url: "https://bdlaws.minlaw.gov.bd/"
+      effective_date: "2025-07-01"
+      description: "Bangladesh Labour Act, 2006 (as amended through Ordinance 65/2025)"
+    - id: labour_rules_2015
+      url: "https://www.dife.gov.bd/"
+      effective_date: "2022-01-01"
+      description: "Bangladesh Labour Rules, 2015 and 2022 amendment"
+    - id: dife_guidance
+      url: "https://www.dife.gov.bd/"
+      description: "Department of Inspection for Factories and Establishments guidance"
+  num_source_units: 542
+
+taxonomy:
+  num_independent_runs: 3
+  candidate_categories: 27
+  merged_classes: 11
+
+generation:
+  narratives_per_class: 300
+  base_situations: 30
+  controlled_variants: 240
+  hard_negatives: 30
+  registers:
+    - standard_bangla
+    - romanized_bangla
+    - code_mixed
+    - english
+    - noisy_bangla
+  filtering:
+    char_5gram_jaccard_max: 0.55
+    embedding_similarity_max: 0.92
+
+splits:
+  train:
+    in_scope: 3300
+    oos: 0
+  dev:
+    in_scope: 330
+    oos: 110
+  test:
+    in_scope: 1100
+    oos: 220
+
+retrieval:
+  k_neighbors: 5
+  normalize_embeddings: true
+  # Similarity-weighted vote: S(c|q) = sum max(0, cos(q,xi))^2 for i in N5(q), yi=c
+
+router:
+  # Thresholds tau (max similarity) and delta (margin) selected on dev partition
+  coverage_target: 0.90
+
+evaluation:
+  bootstrap_samples: 10000
+  metrics:
+    - top1_accuracy
+    - hit_at_3
+    - macro_f1
+    - oos_auroc
+
+paths:
+  data_dir: data
+  taxonomy_file: data/taxonomy/issue_taxonomy.json
+  train_file: data/narratives/train.jsonl
+  dev_file: data/narratives/dev.jsonl
+  test_file: data/narratives/test.jsonl
+  sample_file: data/sample/sample_narrative.jsonl
+  indices_dir: data/indices
+  outputs_dir: outputs
